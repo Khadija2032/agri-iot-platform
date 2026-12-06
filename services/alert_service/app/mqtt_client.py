@@ -14,7 +14,12 @@ logger = logging.getLogger(__name__)
 
 class AlertMqttWorker:
     def __init__(self):
-        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="agri-alert-service")
+        self.client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
+            client_id="agri-alert-service",
+            protocol=mqtt.MQTTv311,
+            clean_session=False,
+        )
         if MQTT_USERNAME:
             self.client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
         self.client.on_connect = self._on_connect

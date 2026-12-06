@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#1f2937} .title{font-size:15px;font-weight:700} .sub{font-size:11px;fill:#6b7280} .lbl{font-size:11px} .val{font-size:11px;font-weight:700}</style>
+<text x="30" y="34" class="title">Performance HTTP (API Gateway) : Débit (req/s)</text>
+<text x="30" y="52" class="sub">Paliers de charge concurrente vers les 5 microservices Docker</text>
+<text x="490" y="34" class="title">Pipeline MQTT Bout-en-Bout : Temps total (s)</text>
+<text x="490" y="52" class="sub">Publication QoS 1 jusqu’à création des alertes (Outbox 2s)</text>
+<line x1="460" y1="20" x2="460" y2="390" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="60" y="181.5" width="62" height="158.5" rx="6" fill="#176649"/>
+<text x="91.0" y="175.5" text-anchor="middle" class="val">49.16 r/s</text>
+<text x="91.0" y="358" text-anchor="middle" class="lbl">50 req</text>
+<text x="91.0" y="373" text-anchor="middle" class="sub">c=5 | P95:159.65ms</text>
+<rect x="148" y="135.0" width="62" height="205.0" rx="6" fill="#176649"/>
+<text x="179.0" y="129.0" text-anchor="middle" class="val">63.59 r/s</text>
+<text x="179.0" y="358" text-anchor="middle" class="lbl">100 req</text>
+<text x="179.0" y="373" text-anchor="middle" class="sub">c=10 | P95:213.92ms</text>
+<rect x="236" y="131.3" width="62" height="208.7" rx="6" fill="#176649"/>
+<text x="267.0" y="125.3" text-anchor="middle" class="val">64.74 r/s</text>
+<text x="267.0" y="358" text-anchor="middle" class="lbl">200 req</text>
+<text x="267.0" y="373" text-anchor="middle" class="sub">c=20 | P95:429.95ms</text>
+<rect x="324" y="140.7" width="62" height="199.3" rx="6" fill="#176649"/>
+<text x="355.0" y="134.7" text-anchor="middle" class="val">61.84 r/s</text>
+<text x="355.0" y="358" text-anchor="middle" class="lbl">400 req</text>
+<text x="355.0" y="373" text-anchor="middle" class="sub">c=40 | P95:1266.59ms</text>
+<rect x="515" y="280.5" width="82" height="59.5" rx="6" fill="#226b93"/>
+<text x="556.0" y="274.5" text-anchor="middle" class="val">4.334 s</text>
+<text x="556.0" y="358" text-anchor="middle" class="lbl">10 msg</text>
+<text x="556.0" y="373" text-anchor="middle" class="sub">30 alertes</text>
+<rect x="635" y="207.0" width="82" height="133.0" rx="6" fill="#226b93"/>
+<text x="676.0" y="201.0" text-anchor="middle" class="val">9.685 s</text>
+<text x="676.0" y="358" text-anchor="middle" class="lbl">25 msg</text>
+<text x="676.0" y="373" text-anchor="middle" class="sub">75 alertes</text>
+<rect x="755" y="131.3" width="82" height="208.7" rx="6" fill="#226b93"/>
+<text x="796.0" y="125.3" text-anchor="middle" class="val">15.194 s</text>
+<text x="796.0" y="358" text-anchor="middle" class="lbl">50 msg</text>
+<text x="796.0" y="373" text-anchor="middle" class="sub">150 alertes</text>
+</svg>
