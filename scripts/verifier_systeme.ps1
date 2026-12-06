@@ -76,8 +76,18 @@ try {
     Resultat "Creation equipement" $false $_.Exception.Message
 }
 
-python simulator/publish_mqtt_sample.py --device-id $id --temperature 46 --air-humidity 97 --soil-moisture 8 | Out-Null
-Resultat "Publication mesure anormale" ($LASTEXITCODE -eq 0) ""
+$Root = Split-Path -Parent $PSScriptRoot
+$VenvPython = Join-Path $Root ".venv\Scripts\python.exe"
+$PythonExe = if (Test-Path $VenvPython) { $VenvPython } else { "python" }
+$PublishScript = Join-Path $Root "simulator\publish_mqtt_sample.py"
+$pubOk = $false
+try {
+    & $PythonExe $PublishScript --device-id $id --temperature 46 --air-humidity 97 --soil-moisture 8 | Out-Null
+    $pubOk = ($LASTEXITCODE -eq 0)
+} catch {
+    $pubOk = $false
+}
+Resultat "Publication mesure anormale" $pubOk ""
 
 Attendre "Ingestion : mesure stockee" "$gw/ingestion/api/v1/measurements?device_id=$id" 1
 Attendre "Analysis  : analyse produite" "$gw/analysis/api/v1/analyses?device_id=$id" 1
