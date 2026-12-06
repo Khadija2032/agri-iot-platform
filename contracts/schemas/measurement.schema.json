@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agri-iot.local/contracts/schemas/measurement.schema.json",
+  "title": "MeasurementInput",
+  "description": "Mesure brute envoyée par un équipement au service d'ingestion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "device_id"
+  ],
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "temperature": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -30,
+      "maximum": 80
+    },
+    "air_humidity": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "soil_moisture": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "temperature"
+      ],
+      "properties": {
+        "temperature": {
+          "type": "number"
+        }
+      }
+    },
+    {
+      "required": [
+        "air_humidity"
+      ],
+      "properties": {
+        "air_humidity": {
+          "type": "number"
+        }
+      }
+    },
+    {
+      "required": [
+        "soil_moisture"
+      ],
+      "properties": {
+        "soil_moisture": {
+          "type": "number"
+        }
+      }
+    }
+  ]
+}

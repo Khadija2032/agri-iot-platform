@@ -1,0 +1,158 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: agri_mqtt_broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mqtt/config:/mosquitto/config
+      - ./mqtt/data:/mosquitto/data
+      - ./mqtt/log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -t agri/healthcheck -m ok || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - agri_net
+
+  device-service:
+    build:
+      context: .
+      dockerfile: services/device_service/Dockerfile
+    container_name: agri_device_service
+    restart: unless-stopped
+    environment:
+      DEVICE_DATABASE_URL: sqlite:////app/data/device_service/devices.db
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./data/device_service:/app/data/device_service
+    networks:
+      - agri_net
+
+  ingestion-service:
+    build:
+      context: .
+      dockerfile: services/ingestion_service/Dockerfile
+    container_name: agri_ingestion_service
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: "1883"
+      INGESTION_DATABASE_URL: sqlite:////app/data/ingestion_service/measurements.db
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data/ingestion_service:/app/data/ingestion_service
+    networks:
+      - agri_net
+
+  analysis-service:
+    build:
+      context: .
+      dockerfile: services/analysis_service/Dockerfile
+    container_name: agri_analysis_service
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: "1883"
+      ANALYSIS_DATABASE_URL: sqlite:////app/data/analysis_service/analysis.db
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./data/analysis_service:/app/data/analysis_service
+    networks:
+      - agri_net
+
+  alert-service:
+    build:
+      context: .
+      dockerfile: services/alert_service/Dockerfile
+    container_name: agri_alert_service
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      ALERT_DATA_DIR: /app/data/alert_service
+      ALERT_DATABASE_URL: sqlite:////app/data/alert_service/alerts.db
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./data/alert_service:/app/data/alert_service
+    networks:
+      - agri_net
+
+  monitoring-service:
+    build:
+      context: .
+      dockerfile: services/monitoring_service/Dockerfile
+    container_name: agri_monitoring_service
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_ENABLED: "true"
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_STATUS_TOPIC: agri/devices/+/status
+      MQTT_MEASUREMENT_TOPIC: agri/v1/measurements/created
+      MONITORING_OFFLINE_AFTER_SECONDS: "300"
+      MONITORING_DB_PATH: /app/data/monitoring_service/monitoring.db
+    ports:
+      - "8005:8005"
+    volumes:
+      - ./data/monitoring_service:/app/data/monitoring_service
+    networks:
+      - agri_net
+
+  api-gateway:
+    build:
+      context: ./services/api_gateway
+      dockerfile: Dockerfile
+    container_name: agri_api_gateway
+    restart: unless-stopped
+    depends_on:
+      - device-service
+      - ingestion-service
+      - analysis-service
+      - alert-service
+      - monitoring-service
+    environment:
+      DEVICE_SERVICE_URL: http://device-service:8001
+      INGESTION_SERVICE_URL: http://ingestion-service:8002
+      ANALYSIS_SERVICE_URL: http://analysis-service:8003
+      ALERT_SERVICE_URL: http://alert-service:8004
+      MONITORING_SERVICE_URL: http://monitoring-service:8005
+    ports:
+      - "8000:8000"
+    networks:
+      - agri_net
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: agri_dashboard
+    restart: unless-stopped
+    depends_on:
+      - api-gateway
+    ports:
+      - "8080:80"
+    networks:
+      - agri_net
+
+networks:
+  agri_net:
+    driver: bridge

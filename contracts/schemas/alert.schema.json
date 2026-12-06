@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agri-iot.local/contracts/schemas/alert.schema.json",
+  "$title": "Alert",
+  "title": "Alert",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "alert_id",
+    "source_measurement_id",
+    "device_id",
+    "alert_type",
+    "severity",
+    "message",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "alert_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source_measurement_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "alert_type": {
+      "type": "string",
+      "enum": [
+        "HIGH_TEMPERATURE",
+        "LOW_SOIL_MOISTURE",
+        "HIGH_AIR_HUMIDITY"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "NEW",
+        "ACKNOWLEDGED",
+        "RESOLVED"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolved_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

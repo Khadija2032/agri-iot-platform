@@ -1,0 +1,11 @@
+.venv
+_archive
+.pytest_cache
+__pycache__
+*.pyc
+data
+mqtt/data
+mqtt/log
+*.db
+*.log
+.git

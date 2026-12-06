@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agri-iot.local/contracts/events/measurement.created.v1.schema.json",
+  "title": "Event measurement.created",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "occurred_at",
+    "producer",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "const": "measurement.created"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement_id",
+        "device_id",
+        "measured_at",
+        "received_at"
+      ],
+      "properties": {
+        "measurement_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "measured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "temperature": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -30,
+          "maximum": 80
+        },
+        "air_humidity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "soil_moisture": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "temperature"
+          ],
+          "properties": {
+            "temperature": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "required": [
+            "air_humidity"
+          ],
+          "properties": {
+            "air_humidity": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "required": [
+            "soil_moisture"
+          ],
+          "properties": {
+            "soil_moisture": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

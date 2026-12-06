@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anomaly",
+  "type": "object",
+  "required": [
+    "type",
+    "severity",
+    "message"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "HIGH_TEMPERATURE",
+        "LOW_SOIL_MOISTURE",
+        "HIGH_AIR_HUMIDITY"
+      ]
+    },
+    "field": {
+      "type": "string"
+    },
+    "value": {},
+    "severity": {
+      "type": "string",
+      "enum": [
+        "WARNING",
+        "CRITICAL"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": true
+}

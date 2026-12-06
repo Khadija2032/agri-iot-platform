@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agri-iot.local/contracts/schemas/analyzed_measurement.schema.json",
+  "title": "AnalyzedMeasurement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measurement_id",
+    "device_id",
+    "analyzed_at",
+    "is_anomaly",
+    "reasons",
+    "severity"
+  ],
+  "properties": {
+    "measurement_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "analyzed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_anomaly": {
+      "type": "boolean"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "INFO",
+        "WARNING",
+        "CRITICAL"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "is_anomaly": {
+            "const": false
+          }
+        },
+        "required": [
+          "is_anomaly"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "maxItems": 0
+          },
+          "severity": {
+            "const": "INFO"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "is_anomaly": {
+            "const": true
+          }
+        },
+        "required": [
+          "is_anomaly"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "minItems": 1
+          },
+          "severity": {
+            "enum": [
+              "WARNING",
+              "CRITICAL"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

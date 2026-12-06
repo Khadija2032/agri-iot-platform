@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agri-iot.local/contracts/schemas/device_status.schema.json",
+  "title": "DeviceStatus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "device_id",
+    "status",
+    "changed_at"
+  ],
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ONLINE",
+        "OFFLINE"
+      ]
+    },
+    "last_seen_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "changed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 250
+    }
+  }
+}

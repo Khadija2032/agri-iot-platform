@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "alert.created.v1",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "const": "alert.created.v1"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "alert_id",
+        "source_measurement_id",
+        "device_id",
+        "alert_type",
+        "severity",
+        "message",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "alert_id": {
+          "type": "string"
+        },
+        "source_measurement_id": {
+          "type": "string"
+        },
+        "device_id": {
+          "type": "string"
+        },
+        "alert_type": {
+          "type": "string",
+          "enum": [
+            "HIGH_TEMPERATURE",
+            "LOW_SOIL_MOISTURE",
+            "HIGH_AIR_HUMIDITY"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "WARNING",
+            "CRITICAL"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NEW",
+            "ACKNOWLEDGED",
+            "RESOLVED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

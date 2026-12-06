@@ -1,0 +1,16 @@
+services:
+  alert-service:
+    build:
+      context: .
+      dockerfile: services/alert_service/Dockerfile
+    container_name: agri_alert_service
+    environment:
+      MQTT_BROKER_HOST: agri_mqtt_broker
+      MQTT_BROKER_PORT: "1883"
+      ALERT_DATABASE_URL: sqlite:////app/data/alerts.db
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./data/alert_service:/app/data
+    restart: unless-stopped
+    # Ajouter le même réseau Docker que votre service Mosquitto.

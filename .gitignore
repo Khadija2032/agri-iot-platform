@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.db
+*.log
+.pytest_cache/
+.idea/
+.vscode/
+
+# Données d'exécution locales et archives
+_archive/
+data/
+mqtt/data/
+mqtt/log/
+*_pids.json
