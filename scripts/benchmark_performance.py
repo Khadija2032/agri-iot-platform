@@ -208,17 +208,18 @@ def write_svg_chart(http_rows: list[dict], mqtt_rows: list[dict], out_path: Path
     ]
 
     # Left bars (HTTP req/s)
-    bar_x0, bar_y0, plot_h = 60, 340, 240
+    bar_x0, bar_y0, plot_h = 46, 332, 232
     for i, r in enumerate(http_rows):
         bw = 62
-        gap = 26
+        gap = 34
         x = bar_x0 + i * (bw + gap)
         bh = (r["throughput_per_s"] / max_rps) * plot_h
         y = bar_y0 - bh
         svg.append(f'<rect x="{x}" y="{y:.1f}" width="{bw}" height="{bh:.1f}" rx="6" fill="#176649"/>')
         svg.append(f'<text x="{x + bw/2:.1f}" y="{y - 6:.1f}" text-anchor="middle" class="val">{r["throughput_per_s"]} r/s</text>')
         svg.append(f'<text x="{x + bw/2:.1f}" y="{bar_y0 + 18}" text-anchor="middle" class="lbl">{r["count"]} req</text>')
-        svg.append(f'<text x="{x + bw/2:.1f}" y="{bar_y0 + 33}" text-anchor="middle" class="sub">c={r["concurrency"]} | P95:{r["p95_ms"]}ms</text>')
+        svg.append(f'<text x="{x + bw/2:.1f}" y="{bar_y0 + 33}" text-anchor="middle" class="sub">c={r["concurrency"]}</text>')
+        svg.append(f'<text x="{x + bw/2:.1f}" y="{bar_y0 + 47}" text-anchor="middle" class="sub">P95: {r["p95_ms"]} ms</text>')
 
     # Right bars (MQTT E2E time)
     rx0 = 515
