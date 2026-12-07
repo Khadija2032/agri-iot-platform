@@ -14,34 +14,55 @@ logger = logging.getLogger(__name__)
 
 class AlertMqttWorker:
     def __init__(self):
+        self.connected = False
         self.client = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2,
             client_id="agri-alert-service",
             protocol=mqtt.MQTTv311,
             clean_session=False,
+            manual_ack=True,
         )
         if MQTT_USERNAME:
             self.client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
         self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
         self.client.on_message = self._on_message
+        self.client.reconnect_delay_set(min_delay=1, max_delay=30)
         self._publisher_stop = threading.Event()
         self._publisher_thread = None
 
+    @staticmethod
+    def _acknowledge(client, message):
+        if getattr(message, "qos", 0) > 0:
+            client.ack(message.mid, message.qos)
+
     def _on_connect(self, client, userdata, flags, reason_code, properties):
-        if reason_code == 0:
+        self.connected = (reason_code == 0)
+        if self.connected:
             client.subscribe(ANOMALY_TOPIC, qos=1)
             logger.info("Abonné à %s", ANOMALY_TOPIC)
         else:
             logger.error("Connexion MQTT refusée: %s", reason_code)
+
+    def _on_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
+        self.connected = False
+        logger.warning("Déconnexion MQTT: %s", reason_code)
 
     def _on_message(self, client, userdata, message):
         db = SessionLocal()
         try:
             event = json.loads(message.payload.decode("utf-8"))
             process_anomaly_event(db, event)
+            # Acquitter uniquement après persistance réussie (alerte + outbox).
+            self._acknowledge(client, message)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            db.rollback()
+            logger.warning("Événement MQTT invalide ignoré sur %s: %s", message.topic, exc)
+            # Éviter une boucle infinie sur un message malformé.
+            self._acknowledge(client, message)
         except Exception:
             db.rollback()
-            logger.exception("Échec du traitement du message MQTT")
+            logger.exception("Échec persistance MQTT; message conservé non acquitté")
         finally:
             db.close()
 

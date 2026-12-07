@@ -391,7 +391,7 @@
         <span class="tag">JSON Schema v1.0</span>
         <span class="tag">Transactional Outbox</span>
         <span class="tag">Docker Compose (8 conteneurs)</span>
-        <span class="tag">45 Tests Pytest · Charge &amp; Panne</span>
+        <span class="tag">46 Tests Pytest · Charge &amp; Panne</span>
       </div>
     </div>
 
@@ -513,7 +513,7 @@
       <tr>
         <td><strong>Frontend &amp; Infra</strong></td>
         <td>Nginx 1.27 · Chart.js · Docker Compose</td>
-        <td>Dashboard web temps réel (<code>:8080</code>), simulateur multi-zones, 8 conteneurs sur réseau virtuel <code>agri_net</code> et 45 tests <code>pytest</code>.</td>
+        <td>Dashboard web temps réel (<code>:8080</code>), simulateur multi-zones, 8 conteneurs sur réseau virtuel <code>agri_net</code> et 46 tests <code>pytest</code>.</td>
       </tr>
     </tbody>
   </table>
@@ -820,15 +820,15 @@ docker compose ps
   <div class="slide-header">
     <div class="slide-header-left">
       <span class="section-pill">7. Tolérance aux pannes</span>
-      <h2 class="slide-title">Validation Automatisée (45 Tests) et Scénario de Panne Réel</h2>
+      <h2 class="slide-title">Validation Automatisée (46 Tests) et Scénario de Panne Réel</h2>
     </div>
     <div class="mini-brand"><img src="assets/logo_smart_agrinet.png" alt="Logo" /> Smart.agrinet</div>
   </div>
 
   <div class="kpi-row">
-    <div class="kpi"><div class="num">45 / 45</div><div class="lbl">Tests Pytest réussis (4.36 s)</div></div>
+    <div class="kpi"><div class="num">46 / 46</div><div class="lbl">Tests Pytest réussis (3.72 s)</div></div>
     <div class="kpi blue"><div class="num">HTTP 502</div><div class="lbl">Panne isolée sur API Gateway</div></div>
-    <div class="kpi"><div class="num">4.49 s</div><div class="lbl">Reprise saine de alert-service</div></div>
+    <div class="kpi"><div class="num">2.31 s</div><div class="lbl">Reprise saine de alert-service</div></div>
     <div class="kpi blue"><div class="num">9 / 9</div><div class="lbl">Alertes rattrapées (0 doublon)</div></div>
   </div>
 
@@ -848,12 +848,12 @@ docker compose ps
       </tr>
       <tr>
         <td><strong>2. Envoi de 3 mesures critiques</strong></td>
-        <td>Le broker Mosquitto et les services amont (<code>Ingestion</code>, <code>Analysis</code>, <code>Monitoring</code>) restent opérationnels pendant l'arrêt.</td>
+        <td>Le broker Mosquitto et les services amont (<code>Ingestion=3/3</code>, <code>Analysis=3/3</code>, <code>Monitoring=online</code>) restent opérationnels.</td>
         <td><span class="badge-ok">Découplé</span></td>
       </tr>
       <tr>
         <td><strong>3. Redémarrage &amp; Rattrapage</strong></td>
-        <td>Conteneur redémarré sain en <strong>4,49 s</strong> ; session persistante <code>clean_session=False</code> rejoue et crée <strong>9 / 9</strong> alertes manquées.</td>
+        <td>Conteneur redémarré sain en <strong>2,31 s</strong> ; session persistante <code>clean_session=False</code> + <code>manual_ack=True</code> crée <strong>9 / 9</strong> alertes.</td>
         <td><span class="badge-ok">9 / 9 OK</span></td>
       </tr>
       <tr>
@@ -865,7 +865,7 @@ docker compose ps
   </table>
 
   <div class="card card-green">
-    <h3>Couverture de la suite <code>pytest</code> (45 tests · 100 %)</h3>
+    <h3>Couverture de la suite <code>pytest</code> (46 tests · 100 %)</h3>
     <p>Validation des schémas JSON, CRUD Device, atomicité Outbox, règles Analysis, idempotence Alert &amp; Monitoring, reverse proxy Gateway (<code>502</code>), pipeline événementiel et test réel sur le broker Mosquitto.</p>
   </div>
 
@@ -1009,7 +1009,7 @@ docker compose ps
       <h3>Bilan &amp; Livrables GitHub</h3>
       <p style="margin-bottom:6px;">Plateforme distribuée complète, conteneurisée et validée expérimentalement (charge &amp; tolérance aux pannes).</p>
       <p style="margin:0;"><strong>Dépôt :</strong> <code>github.com/Khadija2032/agri-iot-platform</code><br/>
-      <strong>Livrables :</strong> Code + Docker + 45 tests + <code>docs/rapport.pdf</code> + <code>docs/presentation.pdf</code></p>
+      <strong>Livrables :</strong> Code + Docker + 46 tests + <code>docs/rapport.pdf</code> + <code>docs/presentation.pdf</code></p>
     </div>
 
     <div class="card" style="display:flex;align-items:center;gap:18px;justify-content:center;background:linear-gradient(135deg,#f8fbfd,#eef7f2);">

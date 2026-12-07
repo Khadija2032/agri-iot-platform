@@ -16,3 +16,4 @@ MQTT_PASSWORD = os.getenv("MQTT_PASSWORD") or None
 ANOMALY_TOPIC = "agri/v1/anomalies/detected"
 ALERT_CREATED_TOPIC = "agri/v1/alerts/created"
 SERVICE_NAME = "alert-service"
+MQTT_ENABLED = os.getenv("ALERT_MQTT_ENABLED", "true").lower() == "true"

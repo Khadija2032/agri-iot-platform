@@ -72,32 +72,43 @@ async function loadDashboardData() {
     const health = settled.map((r, i) => ({ name: jobs[i][0], ok: r.status === "fulfilled" }));
     setServiceHealth(health);
 
+    const failedNames = settled
+        .map((r, i) => r.status === "rejected" ? jobs[i][0] : null)
+        .filter(Boolean);
     const failed = settled
         .map((r, i) => r.status === "rejected" ? `${jobs[i][0]}: ${r.reason.message}` : null)
         .filter(Boolean);
 
-    if (failed.length) {
+    if (failed.length === jobs.length) {
         console.error("Erreurs API :", failed);
-        setConnection(false, `${failed.length} API en erreur`);
+        setConnection(false, "Backend indisponible");
         document.getElementById("last-update").textContent = "Échec";
         return;
     }
 
-    const values = settled.map(r => r.value);
-    const [allDeviceRows, measurementRows, analysisRows, alertRows, monitoringSummary, monitoringRows] = values;
-    if (![allDeviceRows, measurementRows, analysisRows, alertRows, monitoringRows].every(Array.isArray)) {
-        setConnection(false, "Réponse API invalide");
-        console.error("Format API inattendu", values);
-        return;
-    }
+    const okValue = (idx, expectArray = true) => {
+        if (settled[idx].status !== "fulfilled") return null;
+        const val = settled[idx].value;
+        if (expectArray && !Array.isArray(val)) return null;
+        return val;
+    };
 
+    const allDeviceRows = okValue(0, true);
+    const measurementRows = okValue(1, true);
+    const analysisRows = okValue(2, true);
+    const alertRows = okValue(3, true);
+    const monitoringSummary = okValue(4, false);
+    const monitoringRows = okValue(5, true);
+
+    const resolvedDeviceRows = allDeviceRows ?? devices;
     const inactiveIds = new Set(
-        allDeviceRows.filter(d => d.is_active === false).map(d => d.device_id)
+        resolvedDeviceRows.filter(d => d.is_active === false).map(d => d.device_id)
     );
-    const activeDeviceRows = allDeviceRows.filter(d => d.is_active !== false);
+    const activeDeviceRows = resolvedDeviceRows.filter(d => d.is_active !== false);
+    const resolvedMonitoringRows = monitoringRows ?? monitoringDevices;
 
     const deviceMap = new Map(activeDeviceRows.map(d => [d.device_id, { ...d }]));
-    monitoringRows.forEach(m => {
+    resolvedMonitoringRows.forEach(m => {
         if (!deviceMap.has(m.device_id) && !inactiveIds.has(m.device_id)) {
             deviceMap.set(m.device_id, {
                 device_id: m.device_id,
@@ -110,13 +121,13 @@ async function loadDashboardData() {
     });
 
     devices = [...deviceMap.values()].map(d => {
-        const m = monitoringRows.find(x => x.device_id === d.device_id);
-        const availability = (m?.availability || "unknown").toLowerCase();
+        const m = resolvedMonitoringRows.find(x => x.device_id === d.device_id);
+        const availability = (m?.availability || (d.status ? d.status.toLowerCase() : "unknown")).toLowerCase();
         return {
             ...d,
             status: availability.toUpperCase(),
-            last_seen_at: m?.last_seen_at || null,
-            last_event_type: m?.last_event_type || null
+            last_seen_at: m?.last_seen_at || d.last_seen_at || null,
+            last_event_type: m?.last_event_type || d.last_event_type || null
         };
     }).sort((a, b) => {
         const onlineOrder = (a.status === "ONLINE" ? 0 : 1) - (b.status === "ONLINE" ? 0 : 1);
@@ -126,15 +137,21 @@ async function loadDashboardData() {
         return a.device_id.localeCompare(b.device_id, "fr");
     });
 
-    monitoringDevices = monitoringRows.filter(m => !inactiveIds.has(m.device_id));
-    measurements = measurementRows.filter(m => !inactiveIds.has(m.device_id));
-    analyses = analysisRows.filter(a => !inactiveIds.has(a.device_id));
-    alerts = alertRows.filter(a => !inactiveIds.has(a.device_id));
+    if (monitoringRows !== null) monitoringDevices = monitoringRows.filter(m => !inactiveIds.has(m.device_id));
+    if (measurementRows !== null) measurements = measurementRows.filter(m => !inactiveIds.has(m.device_id));
+    if (analysisRows !== null) analyses = analysisRows.filter(a => !inactiveIds.has(a.device_id));
+    if (alertRows !== null) alerts = alertRows.filter(a => !inactiveIds.has(a.device_id));
 
     updateZoneFilter();
     renderDashboard(monitoringSummary);
-    setConnection(true);
-    document.getElementById("last-update").textContent = new Date().toLocaleTimeString("fr-FR");
+    if (failed.length) {
+        console.warn("Mode dégradé API :", failed);
+        setConnection(false, `Mode dégradé (${failedNames.join(", ")} indisponible)`);
+        document.getElementById("last-update").textContent = `${new Date().toLocaleTimeString("fr-FR")} (partiel)`;
+    } else {
+        setConnection(true);
+        document.getElementById("last-update").textContent = new Date().toLocaleTimeString("fr-FR");
+    }
 }
 
 function selectedZone() {

@@ -24,6 +24,7 @@ def client(tmp_path, monkeypatch):
 
     main.app.dependency_overrides[get_db] = override_get_db
     monkeypatch.setattr(main, "engine", test_engine)
+    monkeypatch.setattr(main, "MQTT_ENABLED", False)
     monkeypatch.setattr(main.worker, "start", lambda: None)
     monkeypatch.setattr(main.worker, "stop", lambda: None)
 

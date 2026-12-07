@@ -40,7 +40,30 @@ app = FastAPI(
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "monitoring-service"}
+    try:
+        with connect(settings.db_path) as conn:
+            conn.execute("SELECT 1").fetchone()
+        mqtt_status = (
+            "disabled"
+            if not settings.mqtt_enabled
+            else ("connected" if consumer and consumer.client and consumer.client.is_connected() else "disconnected")
+        )
+        result = {
+            "status": "ok" if mqtt_status in ("disabled", "connected") else "degraded",
+            "service": "monitoring-service",
+            "database": "connected",
+            "mqtt": mqtt_status,
+        }
+        if result["status"] == "degraded":
+            raise HTTPException(status_code=503, detail=result)
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "degraded", "service": "monitoring-service", "database": "disconnected"},
+        ) from exc
 
 @app.get("/api/v1/monitoring/summary")
 def summary():

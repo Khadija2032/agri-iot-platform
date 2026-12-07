@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from fastapi import Depends, FastAPI, HTTPException, Query
-from sqlalchemy import select
+from fastapi import Depends, FastAPI, HTTPException, Query, status
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
+from .config import MQTT_ENABLED, SERVICE_NAME
 from .database import Base, engine, get_db
 from .migrations import migrate_alert_schema
 from .models import Alert
@@ -15,20 +16,44 @@ worker = AlertMqttWorker()
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     migrate_alert_schema(engine)
-    try:
-        worker.start()
-    except Exception:
-        # REST remains available if the MQTT broker is temporarily offline.
-        import logging
-        logging.getLogger(__name__).exception("Démarrage MQTT impossible; API REST maintenue")
+    if MQTT_ENABLED:
+        try:
+            worker.start()
+        except Exception:
+            # REST remains available if the MQTT broker is temporarily offline.
+            import logging
+            logging.getLogger(__name__).exception("Démarrage MQTT impossible; API REST maintenue")
     yield
-    worker.stop()
+    if MQTT_ENABLED:
+        worker.stop()
 
 app = FastAPI(title="Agri IoT Alert Service", version="1.0.0", lifespan=lifespan)
 
 @app.get("/health")
-def health():
-    return {"status": "ok", "service": "alert-service"}
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        mqtt_status = (
+            "disabled"
+            if not MQTT_ENABLED
+            else ("connected" if worker.connected or worker.client.is_connected() else "disconnected")
+        )
+        result = {
+            "status": "ok" if mqtt_status in ("disabled", "connected") else "degraded",
+            "service": SERVICE_NAME,
+            "database": "connected",
+            "mqtt": mqtt_status,
+        }
+        if result["status"] == "degraded":
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=result)
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"status": "degraded", "service": SERVICE_NAME, "database": "disconnected"},
+        ) from exc
 
 @app.get("/api/v1/alerts", response_model=list[AlertRead])
 def list_alerts(

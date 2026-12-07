@@ -57,3 +57,44 @@ def test_invalid_event_is_rejected(tmp_path):
     except ValueError:
         pass
     db.close()
+
+def test_mqtt_worker_acks_only_after_commit(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from sqlalchemy.exc import OperationalError
+    from services.alert_service.app import mqtt_client
+
+    engine = create_engine(f"sqlite:///{(tmp_path / 'worker.db').as_posix()}")
+    Base.metadata.create_all(engine)
+    monkeypatch.setattr(mqtt_client, "SessionLocal", sessionmaker(bind=engine))
+
+    worker = mqtt_client.AlertMqttWorker()
+    acked = []
+    fake_client = SimpleNamespace(ack=lambda mid, qos: acked.append((mid, qos)))
+
+    # 1. Succes -> message acquitte
+    msg_ok = SimpleNamespace(
+        mid=10, qos=1, topic="agri/v1/anomalies/detected",
+        payload=json.dumps(sample_event()).encode("utf-8"),
+    )
+    worker._on_message(fake_client, None, msg_ok)
+    assert acked == [(10, 1)]
+
+    # 2. Erreur DB -> message NON acquitte (redelivrance QoS 1)
+    def fail_db(*args, **kwargs):
+        raise OperationalError("SELECT 1", {}, Exception("db locked"))
+
+    monkeypatch.setattr(mqtt_client, "process_anomaly_event", fail_db)
+    msg_err = SimpleNamespace(
+        mid=11, qos=1, topic="agri/v1/anomalies/detected",
+        payload=json.dumps(sample_event()).encode("utf-8"),
+    )
+    worker._on_message(fake_client, None, msg_err)
+    assert acked == [(10, 1)]
+
+    # 3. Payload invalide -> message acquitte pour eviter poison-message loop
+    msg_bad = SimpleNamespace(
+        mid=12, qos=1, topic="agri/v1/anomalies/detected",
+        payload=b"{invalid json",
+    )
+    worker._on_message(fake_client, None, msg_bad)
+    assert acked == [(10, 1), (12, 1)]

@@ -322,7 +322,7 @@
     <tr>
       <td>Conteneurisation &amp; Tests</td>
       <td><strong>Docker, Docker Compose, pytest &amp; GitHub</strong></td>
-      <td>Déploiement reproductible en 8 conteneurs isolés sur réseau virtuel, suite de 45 tests automatisés et scripts d'évaluation de charge et de panne.</td>
+      <td>Déploiement reproductible en 8 conteneurs isolés sur réseau virtuel, suite de 46 tests automatisés et scripts d'évaluation de charge et de panne.</td>
     </tr>
   </tbody>
 </table>
@@ -531,7 +531,7 @@
 <ul>
   <li><strong>Pattern Transactional Outbox :</strong> Dans Ingestion, Analysis et Alert, l'objet métier et l'événement sortant (<code>OutboxEvent</code>) sont enregistrés dans la <strong>même transaction SQLite</strong>. L'acquittement MQTT (<code>manual_ack=True</code>) n'intervient qu'après le <code>commit()</code>. Un thread dédié publie ensuite les messages non envoyés (<code>published_at IS NULL</code>) toutes les 2 secondes.</li>
   <li><strong>Idempotence des consommateurs :</strong> Le QoS 1 garantissant une livraison <em>au moins une fois</em>, Analysis et Alert stockent chaque <code>event_id</code> traité dans <code>processed_events</code>. Alert Service ajoute de plus une contrainte d'unicité SQL <code>UniqueConstraint("source_measurement_id", "alert_type")</code>.</li>
-  <li><strong>Session MQTT persistante :</strong> <code>AlertMqttWorker</code> utilise <code>clean_session=False</code> avec un <code>client_id</code> fixe (<code>agri-alert-service</code>), permettant à Mosquitto de retenir les messages QoS 1 pendant une indisponibilité temporaire du conteneur.</li>
+  <li><strong>Session MQTT persistante &amp; acquittement manuel :</strong> <code>AlertMqttWorker</code> utilise <code>clean_session=False</code> avec un <code>client_id</code> fixe (<code>agri-alert-service</code>) et <code>manual_ack=True</code>, permettant à Mosquitto de retenir les messages QoS 1 pendant un arrêt du conteneur et de ne les acquitter qu'après commit SQL réussi.</li>
   <li><strong>Cohérence chronologique (Monitoring) :</strong> <code>process_event()</code> compare les dates ISO-8601 (<code>new_ts &gt;= old_ts</code>) avant de mettre à jour <code>device_status</code>, afin qu'un événement <code>measurement.created</code> retardé par l'Outbox n'écrase jamais un statut <code>offline</code> plus récent.</li>
 </ul>
 
@@ -540,8 +540,8 @@
   Le simulateur (<code>simulator/device_simulator.py</code>) gère 4 zones agricoles distinctes (<code>Z1-TOMATES-01</code>,
   <code>Z2-FRAISES-01</code>, <code>Z3-PEPINIERE-01</code>, <code>Z4-CHAMPS-01</code>), synchronise son identité avec
   Device Service et configure un <em>Last Will</em> MQTT (<code>OFFLINE</code>). Le Dashboard (<code>dashboard/app.js</code>)
-  agrège les 6 endpoints via <code>Promise.allSettled</code>, exclut les équipements désactivés et permet d'acquitter ou
-  résoudre les alertes directement via l'API Gateway.
+  agrège les 6 endpoints via <code>Promise.allSettled</code> (avec mode dégradé partiel lorsqu'un service est indisponible),
+  exclut les équipements désactivés et permet d'acquitter ou résoudre les alertes directement via l'API Gateway.
 </p>
 
 <!-- ==================== 5. DEPLOIEMENT ==================== -->
@@ -571,7 +571,7 @@ docker compose ps
 
 <h2>6.1 Tests fonctionnels et d'intégration automatisés</h2>
 <p>
-  La suite <code>pytest</code> couvre l'ensemble du système avec <strong>45 tests réussis (100 %)</strong> en 4,40 s :
+  La suite <code>pytest</code> couvre l'ensemble du système avec <strong>46 tests réussis (100 %)</strong> en 3,72 s :
   validation JSON Schema, CRUD Device, atomicité Outbox, règles Analysis, idempotence Alert/Monitoring, routage et erreur
   <code>502</code> de l'API Gateway, pipeline événementiel complet et aller-retour sur le broker Mosquitto réel.
   Le script <code>scripts/verifier_systeme.ps1</code> valide également l'exécution bout en bout contre les 8 conteneurs Docker.
@@ -590,7 +590,7 @@ docker compose ps
   <tbody>
     <tr><td>Coupure de <code>agri_alert_service</code></td><td>API Gateway isole la panne et répond <code>HTTP 502</code> sur <code>/api/v1/alerts</code></td><td>✅ Validé</td></tr>
     <tr><td>Continuité des autres services</td><td>Ingestion = <code>3/3</code>, Analysis = <code>3/3</code>, Monitoring = <code>online</code></td><td>✅ Validé</td></tr>
-    <tr><td>Temps de redémarrage</td><td>Conteneur redémarré et sain (<code>/health</code>) en <strong>1,94 s</strong></td><td>✅ Validé</td></tr>
+    <tr><td>Temps de redémarrage</td><td>Conteneur redémarré et sain (<code>/health</code> DB+MQTT) en <strong>2,31 s</strong></td><td>✅ Validé</td></tr>
     <tr><td>Rattrapage MQTT après reprise</td><td><strong>9 / 9</strong> alertes manquées récupérées automatiquement (<code>clean_session=False</code>)</td><td>✅ Validé</td></tr>
     <tr><td>Test d'idempotence</td><td>Double livraison d'un même <code>event_id</code> → <strong>10 / 10</strong> alertes (zéro doublon)</td><td>✅ Validé</td></tr>
   </tbody>
@@ -607,13 +607,13 @@ docker compose ps
     <tr><th>Plan</th><th>Charge / Concurrence</th><th>Durée totale</th><th>Débit</th><th>Latence Moy.</th><th>P95</th><th>Erreurs</th></tr>
   </thead>
   <tbody>
-    <tr><td>HTTP Gateway</td><td>50 req (c=5)</td><td>1,017 s</td><td><strong>49,16 req/s</strong></td><td>86,60 ms</td><td>159,65 ms</td><td>0 %</td></tr>
-    <tr><td>HTTP Gateway</td><td>100 req (c=10)</td><td>1,573 s</td><td><strong>63,59 req/s</strong></td><td>149,42 ms</td><td>213,92 ms</td><td>0 %</td></tr>
-    <tr><td>HTTP Gateway</td><td>200 req (c=20)</td><td>3,089 s</td><td><strong>64,74 req/s</strong></td><td>298,20 ms</td><td>429,95 ms</td><td>0 %</td></tr>
-    <tr><td>HTTP Gateway</td><td>400 req (c=40)</td><td>6,468 s</td><td><strong>61,84 req/s</strong></td><td>617,02 ms</td><td>1266,59 ms</td><td>0 %</td></tr>
-    <tr><td>MQTT Pipeline</td><td>10 msg (30 alertes)</td><td>pub 0,004 s · E2E 4,334 s</td><td><strong>2253 msg/s</strong> (pub)</td><td>—</td><td>4,33 s (E2E)</td><td>0 %</td></tr>
-    <tr><td>MQTT Pipeline</td><td>25 msg (75 alertes)</td><td>pub 0,049 s · E2E 9,685 s</td><td><strong>514 msg/s</strong> (pub)</td><td>—</td><td>9,69 s (E2E)</td><td>0 %</td></tr>
-    <tr><td>MQTT Pipeline</td><td>50 msg (150 alertes)</td><td>pub 0,054 s · E2E 15,194 s</td><td><strong>919 msg/s</strong> (pub)</td><td>—</td><td>15,19 s (E2E)</td><td>0 %</td></tr>
+    <tr><td>HTTP Gateway</td><td>50 req (c=5)</td><td>0,912 s</td><td><strong>54,85 req/s</strong></td><td>75,20 ms</td><td>138,95 ms</td><td>0 %</td></tr>
+    <tr><td>HTTP Gateway</td><td>100 req (c=10)</td><td>2,063 s</td><td><strong>48,47 req/s</strong></td><td>202,16 ms</td><td>328,88 ms</td><td>0 %</td></tr>
+    <tr><td>HTTP Gateway</td><td>200 req (c=20)</td><td>4,495 s</td><td><strong>44,49 req/s</strong></td><td>436,63 ms</td><td>849,75 ms</td><td>0 %</td></tr>
+    <tr><td>HTTP Gateway</td><td>400 req (c=40)</td><td>6,484 s</td><td><strong>61,69 req/s</strong></td><td>587,73 ms</td><td>864,80 ms</td><td>0 %</td></tr>
+    <tr><td>MQTT Pipeline</td><td>10 msg (30 alertes)</td><td>pub 0,007 s · E2E 3,417 s</td><td><strong>1507,84 msg/s</strong> (pub)</td><td>—</td><td>3,42 s (E2E)</td><td>0 %</td></tr>
+    <tr><td>MQTT Pipeline</td><td>25 msg (75 alertes)</td><td>pub 0,056 s · E2E 8,866 s</td><td><strong>442,54 msg/s</strong> (pub)</td><td>—</td><td>8,87 s (E2E)</td><td>0 %</td></tr>
+    <tr><td>MQTT Pipeline</td><td>50 msg (150 alertes)</td><td>pub 0,066 s · E2E 16,998 s</td><td><strong>760,60 msg/s</strong> (pub)</td><td>—</td><td>17,00 s (E2E)</td><td>0 %</td></tr>
   </tbody>
 </table>
 
@@ -623,10 +623,10 @@ docker compose ps
 </div>
 
 <p>
-  <strong>Interprétation :</strong> Sur le plan synchrone, la Gateway atteint un plateau stable autour de ~62–65 req/s
-  avec <code>0 %</code> d'erreur jusqu'à 40 clients concurrents ; la hausse de la latence P95 à c=40 (1,27 s) s'explique par
+  <strong>Interprétation :</strong> Sur le plan synchrone, la Gateway atteint un débit de ~44–62 req/s
+  avec <code>0 %</code> d'erreur jusqu'à 40 clients concurrents ; la hausse de latence P95 (jusqu'à ~865 ms à c=40) s'explique par
   la sérialisation des accès concurrents sur SQLite mono-instance. Sur le plan asynchrone, la publication MQTT QoS 1 prend
-  moins de 55 ms pour 50 messages, tandis que le délai bout-en-bout (4,3 s à 15,2 s) reflète directement le cycle
+  moins de 66 ms pour 50 messages, tandis que le délai bout-en-bout (3,4 s à 17,0 s) reflète directement le cycle
   d'interrogation de 2 secondes des deux threads Outbox successifs (Ingestion puis Analysis) combiné aux écritures SQLite.
 </p>
 

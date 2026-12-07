@@ -93,7 +93,7 @@ python -m simulator.device_simulator --device-id SIM_ZONE_01 --name "Serre Princ
 ## Tests automatisés et expérimentations
 
 ```powershell
-# Suite complète des 45 tests unitaires et d'intégration
+# Suite complète des 46 tests unitaires et d'intégration
 .\.venv\Scripts\python.exe -m pytest -v
 
 # Vérification bout en bout sur les 8 conteneurs Docker

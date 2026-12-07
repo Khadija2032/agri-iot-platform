@@ -18,8 +18,10 @@ $report = New-Object System.Collections.Generic.List[string]
 
 function Get-ApiCount($url) {
     $raw = (Invoke-WebRequest -UseBasicParsing $url -TimeoutSec 5).Content
-    $cnt = $raw | & $PythonExe -c "import json,sys; d=json.loads(sys.stdin.read()); print(len(d) if isinstance(d,list) else 1)"
-    return [int]$cnt
+    $trimmed = $raw.Trim()
+    if ($trimmed -eq "[]" -or [string]::IsNullOrWhiteSpace($trimmed)) { return 0 }
+    $parsed = $trimmed | ConvertFrom-Json
+    return @($parsed).Count
 }
 
 function LogStep($msg) {
