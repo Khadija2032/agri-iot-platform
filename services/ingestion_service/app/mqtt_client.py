@@ -25,6 +25,8 @@ class MqttIngestion:
             mqtt.CallbackAPIVersion.VERSION2,
             client_id=os.getenv("INGESTION_MQTT_CLIENT_ID", "agri-ingestion-service"),
             manual_ack=True,
+            protocol=mqtt.MQTTv311, 
+            clean_session=False
         )
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message

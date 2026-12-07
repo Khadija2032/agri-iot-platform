@@ -30,6 +30,7 @@ class AnalysisMqttWorker:
             client_id="agri-analysis-service",
             protocol=mqtt.MQTTv311,
             manual_ack=True,
+            clean_session=False
         )
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
