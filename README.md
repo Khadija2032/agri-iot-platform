@@ -1,6 +1,24 @@
-# Agri IoT Platform — Architecture Microservices
+# Smart.agrinet — Agri IoT Platform (Architecture Microservices)
+
+<p align="center">
+  <img src="docs/assets/logo_smart_agrinet.png" alt="Logo Smart.agrinet" width="240" />
+</p>
 
 Plateforme de supervision agricole IoT basée sur une architecture microservices événementielle (**MQTT / Mosquitto**, **FastAPI**, **SQLite par service**, **API Gateway**, **Simulateur** et **Dashboard Web**).
+
+## Équipe & Module
+
+- **Module :** Systèmes Répartis et Distribués — Master d'Excellence (IL, ADIA & IISE), Université Ibn Zohr, Faculté des Sciences d'Agadir
+- **Catégorie & Sujet :** Catégorie A — Projet 3 : Plateforme de supervision de données IoT (Domaine agricole)
+- **Membres :**
+  - **Khadija BOUSKOUR** (`Khadija2032`) — Architecture distribuée, contrats JSON Schema, microservices (`device`, `ingestion`, `analysis`, `alert`, `monitoring`, `api_gateway`), Dashboard web, Docker Compose, scripts d'expérimentation & documentation
+  - *[Ajouter les coéquipiers et leurs rôles le cas échéant]*
+
+## Livrables documentaires & Résultats
+
+- **Rapport technique (≤ 20 pages) :** [`docs/rapport.pdf`](docs/rapport.pdf) (source HTML : [`docs/rapport_source.html`](docs/rapport_source.html))
+- **Présentation de soutenance (11 slides) :** [`docs/presentation.pdf`](docs/presentation.pdf) (source HTML : [`docs/presentation_source.html`](docs/presentation_source.html))
+- **Résultats expérimentaux (charge & panne) :** [`docs/experiments/benchmark_summary.md`](docs/experiments/benchmark_summary.md), [`docs/experiments/panne_report.md`](docs/experiments/panne_report.md), [`docs/experiments/performance_charts.svg`](docs/experiments/performance_charts.svg)
 
 ## Structure du projet
 
@@ -72,8 +90,21 @@ python -m simulator.device_simulator --device-id SIM_ZONE_01 --name "Serre Princ
 - **Services directs :** `8001` (Device), `8002` (Ingestion), `8003` (Analysis), `8004` (Alert), `8005` (Monitoring)
 - **Broker MQTT :** `127.0.0.1:1883`
 
-## Tests automatisés
+## Tests automatisés et expérimentations
 
 ```powershell
-python -m pytest -v
+# Suite complète des 45 tests unitaires et d'intégration
+.\.venv\Scripts\python.exe -m pytest -v
+
+# Vérification bout en bout sur les 8 conteneurs Docker
+.\scripts\verifier_systeme.ps1
+
+# Scénario de tolérance aux pannes (arrêt/reprise de alert-service + idempotence)
+.\scripts\test_panne.ps1
+
+# Benchmark de montée en charge HTTP (API Gateway) + pipeline MQTT
+.\.venv\Scripts\python.exe .\scripts\benchmark_performance.py
+
+# Nettoyage des données de test (ajouter -All pour tout réinitialiser)
+.\scripts\clean_test_data.ps1
 ```
