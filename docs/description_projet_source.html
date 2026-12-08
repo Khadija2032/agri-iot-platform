@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Description complète du projet — Smart.agrinet (Agri IoT Platform)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 16mm 15mm;
+    @bottom-center {
+      content: "Smart.agrinet — Guide de compréhension du projet · Page " counter(page) " / " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      color: #64748b;
+    }
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #1e293b;
+    margin: 0;
+  }
+  .hero {
+    background: linear-gradient(135deg, #f8fbfd 0%, #eef7f2 55%, #e6f4fa 100%);
+    border: 1px solid #cbd5e1;
+    border-top: 6px solid #176649;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .hero-kicker {
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: #007ea7;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .hero h1 {
+    margin: 0 0 6px 0;
+    font-size: 20pt;
+    color: #0b2545;
+    line-height: 1.15;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 10pt;
+    color: #334155;
+  }
+  .hero img {
+    height: 92px;
+    width: auto;
+    flex-shrink: 0;
+  }
+  h2 {
+    color: #0b2545;
+    font-size: 13.5pt;
+    border-bottom: 2px solid #176649;
+    padding-bottom: 4px;
+    margin: 18px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #176649;
+    font-size: 11pt;
+    margin: 12px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+  }
+  ul, ol {
+    margin: 4px 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  code {
+    background: #eef2f6;
+    color: #0b2545;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 8.8pt;
+  }
+  .box {
+    background: #f8fafc;
+    border: 1px solid #dbe4ec;
+    border-left: 4px solid #0b2545;
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin: 8px 0 12px 0;
+    break-inside: avoid;
+  }
+  .box-green {
+    background: #f2fbf6;
+    border-color: #bce3cc;
+    border-left-color: #176649;
+  }
+  .box-blue {
+    background: #f1f8fc;
+    border-color: #bdddf0;
+    border-left-color: #007ea7;
+  }
+  .box-amber {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .service-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+    break-inside: avoid;
+    margin-bottom: 8px;
+  }
+  .service-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .service-title {
+    font-weight: 800;
+    font-size: 10.5pt;
+    color: #0b2545;
+  }
+  .port-pill {
+    background: #0b2545;
+    color: #ffffff;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .port-pill.green { background: #176649; }
+  .port-pill.blue { background: #007ea7; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+    margin: 8px 0 12px 0;
+    break-inside: avoid;
+  }
+  th {
+    background: #0b2545;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 700;
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .step-flow {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .step-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 7px;
+    align-items: flex-start;
+  }
+  .step-item:last-child { margin-bottom: 0; }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #176649;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 9pt;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <div class="hero-kicker">Guide explicatif complet · Module Systèmes Répartis et Distribués</div>
+    <h1>Comprendre Smart.agrinet<br/>(Agri IoT Platform)</h1>
+    <p>
+      Explication simple, complète et fidèle au code source de ce que fait le projet, du rôle de chaque fichier
+      et de la manière dont les 6 microservices collaborent de bout en bout.
+    </p>
+  </div>
+  <img src="assets/logo_smart_agrinet.png" alt="Logo Smart.agrinet" />
+</div>
+
+<h2>1. À quoi sert ce projet ? (L'idée générale en mots simples)</h2>
+<p>
+  <strong>Smart.agrinet (Agri IoT Platform)</strong> est une plateforme informatique qui surveille l'état de
+  <strong>zones agricoles</strong> (serres de tomates, serres de fraises, pépinière, champs) à partir de
+  <strong>capteurs simulés</strong>. Chaque capteur mesure régulièrement trois grandeurs :
+</p>
+<ul>
+  <li>la <strong>température de l'air</strong> (en °C),</li>
+  <li>l'<strong>humidité de l'air</strong> (en %),</li>
+  <li>l'<strong>humidité du sol</strong> (en %).</li>
+</ul>
+<p>
+  Lorsqu'une valeur devient dangereuse pour les cultures (trop chaud, sol trop sec ou air trop humide),
+  la plateforme <strong>détecte automatiquement l'anomalie</strong>, <strong>crée une alerte</strong>,
+  suit si le capteur est toujours connecté, et <strong>affiche le tout sur un tableau de bord web</strong>
+  où un opérateur peut acquitter puis résoudre chaque alerte.
+</p>
+
+<div class="box box-green">
+  <strong>Pourquoi ne pas tout mettre dans un seul programme ? (Le principe des microservices)</strong><br/>
+  Imaginez une ferme gérée par une seule personne qui doit en même temps noter les nouveaux capteurs, lire tous les
+  thermomètres, vérifier les seuils, téléphoner pour les alertes et surveiller si les capteurs sont allumés :
+  si elle tombe malade ou est débordée, <strong>tout s'arrête</strong>.<br/>
+  Dans ce projet, on a découpé le travail entre <strong>6 spécialistes indépendants</strong> (microservices),
+  chacun avec son propre carnet de notes (base de données SQLite dédiée), qui communiquent par
+  <strong>API HTTP</strong> (questions/réponses directes) et par un <strong>système de messagerie asynchrone MQTT</strong>
+  (comme un bureau de poste central appelé <em>Mosquitto</em>).
+</div>
+
+<h2>2. Organisation des dossiers du projet</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%;">Dossier / Fichier</th>
+      <th style="width:76%;">Ce qu'il contient et son rôle exact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>services/</code></td>
+      <td>Les <strong>6 microservices Python (FastAPI)</strong> totalement indépendants (aucun import croisé entre eux) : <code>api_gateway</code>, <code>device_service</code>, <code>ingestion_service</code>, <code>analysis_service</code>, <code>alert_service</code>, <code>monitoring_service</code>.</td>
+    </tr>
+    <tr>
+      <td><code>contracts/</code></td>
+      <td>Les règles officielles du format des messages (<strong>JSON Schema v1.0</strong>) : <code>schemas/measurement.schema.json</code> et les enveloppes d'événements dans <code>events/</code>.</td>
+    </tr>
+    <tr>
+      <td><code>simulator/</code></td>
+      <td>Le <strong>simulateur logiciel</strong> de capteurs (<code>device_simulator.py</code>, <code>scenarios.py</code>, <code>mqtt_events.py</code>, <code>publish_mqtt_sample.py</code>) qui remplace des capteurs physiques ESP32.</td>
+    </tr>
+    <tr>
+      <td><code>dashboard/</code></td>
+      <td>L'interface web visible sur <code>http://127.0.0.1:8080</code> (<code>index.html</code>, <code>style.css</code>, <code>app.js</code>), servie par un serveur <strong>Nginx</strong> dans Docker.</td>
+    </tr>
+    <tr>
+      <td><code>mqtt/</code></td>
+      <td>La configuration (<code>config/mosquitto.conf</code>), les données persistées et les journaux du broker MQTT <strong>Eclipse Mosquitto</strong>.</td>
+    </tr>
+    <tr>
+      <td><code>data/</code></td>
+      <td>Les <strong>5 bases SQLite isolées</strong> (1 fichier <code>.db</code> par service métier : <code>devices.db</code>, <code>measurements.db</code>, <code>analysis.db</code>, <code>alerts.db</code>, <code>monitoring.db</code>).</td>
+    </tr>
+    <tr>
+      <td><code>scripts/</code></td>
+      <td>Les scripts PowerShell et Python d'exploitation : démarrage/arrêt, simulation des 4 zones, vérification bout en bout (<code>verifier_systeme.ps1</code>), test de panne (<code>test_panne.ps1</code>), benchmark (<code>benchmark_performance.py</code>), nettoyage.</td>
+    </tr>
+    <tr>
+      <td><code>tests/</code> &amp; <code>docs/</code></td>
+      <td>La suite automatisée <strong>pytest (46 tests)</strong> + les documents (<code>rapport.pdf</code>, <code>presentation.pdf</code>, rapports d'expériences dans <code>docs/experiments/</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="page-break">3. Que fait chaque brique du système ? (Service par service)</h2>
+
+<div class="grid-2">
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">1. API Gateway (<code>api_gateway</code>)</span>
+      <span class="port-pill">Port 8000</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>guichet d'accueil unique</em>.</p>
+    <p>
+      Le Dashboard et le simulateur ne parlent pas directement aux 5 services : ils envoient leurs requêtes HTTP
+      à l'API Gateway. Grâce à <code>forward_request()</code> (<code>proxy.py</code>) et <code>register_proxy()</code>
+      (<code>main.py</code>), elle redirige chaque URL (<code>/api/v1/devices/...</code>, <code>/api/v1/alerts</code>, etc.)
+      vers le bon conteneur.
+    </p>
+    <p><strong>Particularité :</strong> Aucune base de données. Si un service derrière elle est arrêté ou trop lent, elle répond proprement <code>HTTP 502</code> ou <code>504</code> sans planter.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">2. Device Service (<code>device_service</code>)</span>
+      <span class="port-pill green">Port 8001</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>registre officiel des capteurs</em>.</p>
+    <p>
+      Il gère l'annuaire des appareils dans <code>devices.db</code> : création (<code>POST /api/v1/devices</code>),
+      liste (<code>GET</code>), modification (<code>PATCH</code>) et désactivation logique (<code>DELETE</code> qui met
+      <code>is_active = False</code> sans effacer l'historique).
+    </p>
+    <p><strong>Particularité :</strong> Il ne parle pas sur MQTT ; il répond uniquement en REST.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">3. Ingestion Service (<code>ingestion_service</code>)</span>
+      <span class="port-pill green">Port 8002</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>poste de douane &amp; d'archivage</em>.</p>
+    <p>
+      <code>MqttIngestion</code> écoute le topic <code>agri/v1/devices/+/measurements</code>. Dès qu'une mesure
+      arrive, <code>save_measurement()</code> vérifie sa validité contre <code>measurement.schema.json</code>
+      (types, bornes physiques, zéro champ inconnu).
+    </p>
+    <p><strong>Particularité :</strong> Enregistre la mesure <strong>et</strong> un événement <code>measurement.created</code> dans <code>OutboxEvent</code> au sein de la <strong>même transaction</strong> (<code>measurements.db</code>), puis acquitte MQTT.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">4. Analysis Service (<code>analysis_service</code>)</span>
+      <span class="port-pill green">Port 8003</span>
+    </div>
+    <p><strong>Analogie :</strong> L'<em>agronome automatique</em>.</p>
+    <p>
+      <code>AnalysisMqttWorker</code> écoute <code>agri/v1/measurements/created</code>. Dans <code>process_measurement_event()</code>,
+      il vérifie si l'événement n'a pas déjà été traité (<code>ProcessedEvent</code>), puis appelle <code>analyze_measurement()</code>
+      (<code>rules.py</code>).
+    </p>
+    <p><strong>Seuils appliqués :</strong> Température <code>&gt; 40 °C</code> (WARNING) / <code>&gt;= 45 °C</code> (CRITICAL), Sol <code>&lt; 20 %</code> (WARNING) / <code>&lt; 10 %</code> (CRITICAL), Air <code>&gt; 95 %</code> (WARNING). Sauvegarde dans <code>analysis.db</code> et émet <code>anomaly.detected.v1</code> si anomalie.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">5. Alert Service (<code>alert_service</code>)</span>
+      <span class="port-pill green">Port 8004</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>gestionnaire d'incidents</em>.</p>
+    <p>
+      <code>AlertMqttWorker</code> écoute <code>agri/v1/anomalies/detected</code> avec session persistante
+      (<code>clean_session=False</code>) et <code>manual_ack=True</code>. <code>process_anomaly_event()</code> crée
+      une alerte par anomalie (statut initial <code>NEW</code>) dans <code>alerts.db</code>.
+    </p>
+    <p><strong>Cycle de vie :</strong> Un opérateur peut passer l'alerte à <code>ACKNOWLEDGED</code> (acquittée) puis <code>RESOLVED</code> (résolue) via l'API REST.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">6. Monitoring Service (<code>monitoring_service</code>)</span>
+      <span class="port-pill green">Port 8005</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>contrôleur de présence</em>.</p>
+    <p>
+      <code>MonitoringMqttConsumer</code> écoute les statuts (<code>agri/devices/+/status</code>) et les mesures
+      (<code>agri/v1/measurements/created</code>). Il stocke l'état courant et l'historique dans <code>monitoring.db</code>.
+    </p>
+    <p><strong>Règle de disponibilité :</strong> Un capteur passe <code>offline</code> s'il envoie un message <em>Last Will</em> <code>OFFLINE</code> ou s'il n'a donné aucun signe de vie depuis plus de <code>300 s</code>.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">7. Broker MQTT (Eclipse Mosquitto 2)</span>
+      <span class="port-pill blue">Port 1883</span>
+    </div>
+    <p><strong>Analogie :</strong> Le <em>bureau de poste central</em>.</p>
+    <p>
+      Les services ne s'appellent pas directement pour les mesures : ils déposent leurs messages dans des « boîtes »
+      appelées <strong>topics</strong> sur Mosquitto, qui les distribue aux abonnés intéressés.
+    </p>
+    <p><strong>Atout clé :</strong> Avec <strong>QoS 1</strong> et <code>clean_session=False</code>, Mosquitto garde les messages si <code>alert-service</code> est éteint, puis les lui livre dès qu'il redémarre.</p>
+  </div>
+
+  <div class="service-card">
+    <div class="service-head">
+      <span class="service-title">8. Dashboard Web &amp; Simulateur</span>
+      <span class="port-pill blue">Port 8080</span>
+    </div>
+    <p><strong>Dashboard (Nginx + <code>app.js</code>) :</strong> Interroge l'API Gateway toutes les 10 s via <code>Promise.allSettled</code> pour afficher les 6 pastilles de santé, les capteurs, les 3 courbes Chart.js, les mesures, les analyses et les alertes.</p>
+    <p><strong>Simulateur (<code>device_simulator.py</code>) :</strong> Simule les 4 zones agricoles selon 4 scénarios (<code>normal</code>, <code>heat</code>, <code>drought</code>, <code>mixed</code>) et configure un message <em>Last Will</em> automatique en cas d'arrêt.</p>
+  </div>
+</div>
+
+<h2 class="page-break">4. Le voyage d'une donnée, de la serre jusqu'à votre écran</h2>
+<p>
+  Suivons un cas concret : le simulateur de la serre de fraises (<code>Z2-FRAISES-01</code>, scénario <code>mixed</code>)
+  envoie une mesure dangereuse : <strong>température = 42,1 °C</strong> et <strong>humidité du sol = 14,0 %</strong>.
+</p>
+
+<div class="step-flow">
+  <div class="step-item">
+    <span class="step-num">1</span>
+    <div><strong>Enregistrement du capteur (HTTP) :</strong> Au démarrage, le simulateur appelle <code>POST http://127.0.0.1:8000/api/v1/devices/api/v1/devices</code>. L'API Gateway transmet à <code>device-service</code>, qui enregistre <code>Z2-FRAISES-01</code> dans <code>devices.db</code>.</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">2</span>
+    <div><strong>Annonce de présence (MQTT) :</strong> Le simulateur publie <code>{"status": "online"}</code> sur le topic <code>agri/devices/Z2-FRAISES-01/status</code> (et laisse un testament <em>Last Will</em> <code>OFFLINE</code> chez Mosquitto). <code>monitoring-service</code> reçoit le message et marque le capteur <code>online</code> dans <code>monitoring.db</code>.</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">3</span>
+    <div><strong>Envoi de la mesure (MQTT QoS 1) :</strong> Le simulateur publie <code>{"device_id": "Z2-FRAISES-01", "temperature": 42.1, "soil_moisture": 14.0, ...}</code> sur <code>agri/v1/devices/Z2-FRAISES-01/measurements</code>.</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">4</span>
+    <div><strong>Validation et stockage atomique (<code>ingestion-service</code>) :</strong> <code>save_measurement()</code> valide le JSON contre <code>measurement.schema.json</code>. Dans la <strong>même transaction</strong> sur <code>measurements.db</code>, il enregistre la mesure ET prépare un événement sortant <code>measurement.created</code> dans la table <code>outbox_events</code>. Ensuite seulement, il envoie <code>client.ack()</code> à Mosquitto.</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">5</span>
+    <div><strong>Relais Outbox (<code>ingestion-service</code>) :</strong> Le thread d'arrière-plan (toutes les 2 s) lit <code>outbox_events</code> et publie l'événement <code>measurement.created</code> sur Mosquitto (topic <code>agri/v1/measurements/created</code>).</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">6</span>
+    <div><strong>Mise à jour Monitoring + Détection d'anomalies (<code>analysis-service</code>) :</strong> Deux services reçoivent <code>measurement.created</code> en parallèle : <code>monitoring-service</code> met à jour la date <code>last_seen_at</code>, tandis qu'<code>analysis-service</code> vérifie dans <code>processed_events</code> que l'événement est nouveau puis détecte <strong>2 anomalies</strong> : <code>HIGH_TEMPERATURE</code> (&gt; 40 °C → WARNING) et <code>LOW_SOIL_MOISTURE</code> (&lt; 20 % → WARNING).</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">7</span>
+    <div><strong>Stockage analyse et émission d'anomalie :</strong> <code>analysis-service</code> enregistre le résultat dans <code>analysis.db</code> et écrit dans son <code>outbox_events</code> deux événements : <code>measurement.analyzed</code> et <code>anomaly.detected.v1</code> (publié sur <code>agri/v1/anomalies/detected</code>).</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">8</span>
+    <div><strong>Création des alertes (<code>alert-service</code>) :</strong> <code>AlertMqttWorker</code> reçoit <code>anomaly.detected.v1</code>, crée 2 alertes <code>NEW</code> dans <code>alerts.db</code> (une pour la température, une pour le sol sec), enregistre l'<code>event_id</code> dans <code>processed_events</code>, puis envoie l'acquittement MQTT.</div>
+  </div>
+  <div class="step-item">
+    <span class="step-num">9</span>
+    <div><strong>Affichage et action sur le Dashboard (HTTP) :</strong> Votre navigateur (<code>http://127.0.0.1:8080</code>) interroge les 6 endpoints via l'API Gateway (<code>:8000</code>), trace les courbes et affiche les 2 alertes. Quand vous cliquez sur <strong>Acquitter</strong> ou <strong>Résoudre</strong>, un <code>POST</code> passe par la Gateway vers <code>alert-service</code>.</div>
+  </div>
+</div>
+
+<h2>5. Pourquoi ce système est-il fiable en cas de panne ?</h2>
+<p>Un système distribué doit rester cohérent même lorsque le réseau coupe ou qu'un service redémarre. Quatre mécanismes l'assurent :</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%;">Mécanisme</th>
+      <th style="width:28%;">Analogie simple</th>
+      <th style="width:46%;">Ce qu'il empêche réellement dans le code</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Transactional Outbox</strong><br/>(Ingestion, Analysis, Alert)</td>
+      <td>Écrire la lettre dans son carnet avant de la poster, dans le même geste.</td>
+      <td>Empêche qu'une mesure soit sauvée en base sans jamais prévenir le service suivant (ou inversement si un crash survient entre SQLite et MQTT).</td>
+    </tr>
+    <tr>
+      <td><strong><code>clean_session=False</code> + <code>manual_ack=True</code></strong><br/>(Alert Service)</td>
+      <td>La poste garde vos colis pendant votre absence et demande signature après rangement.</td>
+      <td>Si <code>agri_alert_service</code> est arrêté, Mosquitto retient les alertes QoS 1 et les rejoue au redémarrage ; si SQLite échoue en cours de traitement, l'absence d'<code>ack</code> force la redélivrance.</td>
+    </tr>
+    <tr>
+      <td><strong>Idempotence</strong><br/>(<code>processed_events</code> + contrainte unique)</td>
+      <td>Cocher le numéro de facture déjà payé pour ne jamais payer deux fois.</td>
+      <td>Avec MQTT QoS 1, un message peut arriver 2 fois. Analysis et Alert mémorisent chaque <code>event_id</code>, et Alert bloque en SQL les doublons <code>(source_measurement_id, alert_type)</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Garde chronologique + Mode dégradé Dashboard</strong></td>
+      <td>Ne jamais remplacer une info de 14h05 par une vieille info de 14h00 arrivée en retard.</td>
+      <td>Dans Monitoring, <code>new_ts &gt;= old_ts</code> évite qu'un message retardé par l'Outbox n'écrase un statut <code>OFFLINE</code> plus récent. Dans le Dashboard, <code>Promise.allSettled</code> continue d'afficher les services vivants si l'un tombe.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 class="page-break">6. Ce qui est prouvé aujourd'hui vs les limites assumées</h2>
+
+<div class="grid-2">
+  <div class="box box-green">
+    <h3 style="margin-top:0;">Ce qui est implémenté et vérifié</h3>
+    <ul>
+      <li><strong>Architecture distribuée réelle :</strong> 6 microservices + 5 bases SQLite isolées, 0 import Python croisé entre services.</li>
+      <li><strong>Déploiement reproductible :</strong> 8 conteneurs Docker sur le réseau virtuel <code>agri_net</code> (<code>docker compose up -d --build</code>).</li>
+      <li><strong>46 tests automatisés (<code>pytest</code>) :</strong> 46 réussis (100 %) en ~3,7 à 4,5 s, y compris un test réel avec Mosquitto.</li>
+      <li><strong>Preuve de tolérance aux pannes (<code>test_panne.ps1</code>) :</strong> coupure d'<code>alert-service</code> → <code>HTTP 502</code> isolé sur la Gateway, continuité <code>Ingestion=3/3</code> et <code>Analysis=3/3</code>, reprise en <code>2,31–3,20 s</code>, <code>9/9</code> alertes rattrapées, <code>10/10</code> sans doublon.</li>
+      <li><strong>Preuve de montée en charge (<code>benchmark_performance.py</code>) :</strong> jusqu'à 400 requêtes HTTP (40 clients simultanés) avec <code>0 %</code> d'erreur, et 50 messages MQTT déclenchant 150 alertes de bout en bout.</li>
+    </ul>
+  </div>
+
+  <div class="box box-amber">
+    <h3 style="margin-top:0;">Limites actuelles &amp; transparence technique</h3>
+    <ul>
+      <li><strong>Capteurs simulés :</strong> la plateforme utilise le simulateur logiciel Python (<code>simulator/device_simulator.py</code>) ; aucun microcontrôleur ESP32 matériel n'est raccordé aujourd'hui.</li>
+      <li><strong>Sécurité de prototype :</strong> Mosquitto autorise les connexions anonymes (<code>allow_anonymous true</code>), il n'y a pas encore de TLS ni d'authentification JWT sur l'API Gateway.</li>
+      <li><strong>Stockage SQLite &amp; Broker unique :</strong> SQLite sérialise les écritures fortes (migration vers PostgreSQL déjà prévue via <code>*_DATABASE_URL</code>) et Mosquitto est en instance unique (cluster haute disponibilité en perspective).</li>
+      <li><strong>Consommateur d'alertes sortantes :</strong> <code>alert-service</code> publie déjà <code>alert.created.v1</code> sur MQTT, mais aucun service d'envoi SMS/Email ou WebSocket n'y est encore abonné (le Dashboard rafraîchit en HTTP toutes les 10 s).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box box-blue">
+  <strong>En résumé pour votre soutenance :</strong><br/>
+  Smart.agrinet n'est pas un simple site web avec une base de données : c'est un véritable <strong>système réparti</strong>
+  composé de 8 conteneurs indépendants qui sépare l'accès synchrone (<strong>REST / API Gateway</strong>) du traitement
+  asynchrone (<strong>MQTT QoS 1 / Outbox</strong>), garantit qu'<strong>aucune alerte n'est perdue ni dupliquée</strong> lors
+  d'une panne, et reste entièrement vérifiable par 46 tests automatisés et des scénarios de charge et de panne reproductibles.
+</div>
+
+</body>
+</html>
